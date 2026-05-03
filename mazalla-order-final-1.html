@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلبيات مستودع المظلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --green: #1a7a4a;
+    --green-light: #25a066;
+    --gold: #c9a84c;
+    --bg: #f4f7f2;
+    --white: #ffffff;
+    --text: #1a2e1a;
+    --border: #c8dfc8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 16px;
+  }
+
+  /* ── الصفحتان ── */
+  #orderPage, #qrPage { width: 100%; max-width: 500px; }
+  #qrPage { display: none; text-align: center; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--green) 0%, #0e5c34 100%);
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0px, rgba(255,255,255,.03) 1px, transparent 1px, transparent 12px);
+  }
+  .header h1 {
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 900;
+    position: relative;
+  }
+  .header .sub {
+    margin-top: 6px;
+    display: inline-block;
+    background: var(--gold);
+    color: #3a2800;
+    font-weight: 700;
+    font-size: .92rem;
+    padding: 3px 18px;
+    border-radius: 20px;
+    position: relative;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+    padding: 24px 24px 30px;
+    box-shadow: 0 8px 32px rgba(26,122,74,.09);
+  }
+
+  /* ── Promo boxes ── */
+  .promo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .promo-item {
+    background: linear-gradient(135deg, #eef8f2, #d8f0e4);
+    border: 1.5px solid #9dd6b8;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .promo-item .name { font-weight: 700; font-size: .95rem; color: var(--green); }
+  .promo-item .ratio { margin-top: 4px; font-size: .82rem; color: #555; font-weight: 600; }
+  .promo-item .ratio span {
+    background: var(--gold);
+    color: #3a2800;
+    border-radius: 8px;
+    padding: 1px 8px;
+    font-weight: 800;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: var(--green);
+    font-weight: 700;
+    font-size: .88rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(to left, var(--border), var(--green-light), var(--border));
+  }
+
+  /* ── Form ── */
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--green);
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+  input[type="text"], input[type="tel"], input[type="number"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    color: var(--text);
+    background: #f9fbf9;
+    outline: none;
+    transition: border-color .2s;
+    direction: rtl;
+  }
+  input:focus { border-color: var(--green-light); background: #fff; }
+
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .qty-row label { margin: 0; flex: 1; font-weight: 600; color: #333; font-size: .88rem; }
+  .qty-row input { width: 80px; flex-shrink: 0; text-align: center; }
+
+  /* ── Button ── */
+  .btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: linear-gradient(135deg, #25d366, #128c4e);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(37,211,102,.3);
+    transition: opacity .2s, transform .15s;
+  }
+  .btn:hover { opacity: .92; transform: translateY(-1px); }
+  .btn svg { width: 22px; height: 22px; fill: #fff; flex-shrink: 0; }
+
+  /* ── QR Page ── */
+  .qr-wrap {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 30px 24px;
+    box-shadow: 0 8px 32px rgba(26,122,74,.12);
+    border: 1px solid var(--border);
+    margin-top: 20px;
+  }
+  .qr-wrap h2 { color: var(--green); font-size: 1.2rem; font-weight: 900; margin-bottom: 20px; }
+  #qrcode { display: flex; justify-content: center; }
+  #qrcode canvas, #qrcode img { border-radius: 12px; border: 3px solid #e0f0e8; }
+
+  .summary-box {
+    margin-top: 20px;
+    background: #eef8f2;
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: right;
+    font-size: .88rem;
+    line-height: 1.9;
+    color: var(--text);
+    white-space: pre-wrap;
+    border: 1px solid #b8dfc8;
+  }
+
+  .back-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    background: #eef8f2;
+    color: var(--green);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    cursor: pointer;
+  }
+
+  .footer { margin-top: 20px; text-align: center; font-size: .78rem; color: #aaa; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ صفحة الطلبية ══════════ -->
+<div id="orderPage">
+  <div class="header">
+    <h1>🏪 قسم طلبيات مستودع المظلة</h1>
+    <span class="sub">🎁 عروض البونص الحصرية</span>
+  </div>
+
+  <div class="card">
+    <div class="promo-grid">
+      <div class="promo-item">
+        <div class="name">Dailyfer Capsule</div>
+        <div class="ratio">بونص <span>8+1</span></div>
+      </div>
+      <div class="promo-item">
+        <div class="name">Vit4life Tablet</div>
+        <div class="ratio">بونص <span>10+1</span></div>
+      </div>
+      <div class="promo-item">
+        <div class="name">Isitol Sachet</div>
+        <div class="ratio">بونص <span>8+1</span></div>
+      </div>
+      <div class="promo-item">
+        <div class="name">Osteopro Capsule</div>
+        <div class="ratio">بونص <span>8+1</span></div>
+      </div>
+    </div>
+
+    <div class="divider">📋 بيانات الصيدلية</div>
+
+    <label>🏥 اسم الصيدلية</label>
+    <input type="text" id="pharmacyName" placeholder="أدخل اسم الصيدلية">
+
+    <label>📞 رقم التليفون</label>
+    <input type="tel" id="phone" placeholder="أدخل رقم التليفون">
+
+    <div class="divider">💊 الأصناف والكميات</div>
+
+    <div class="qty-row">
+      <label>Dailyfer Capsule (8+1)</label>
+      <input type="number" id="q1" min="0" placeholder="0">
+    </div>
+    <div class="qty-row">
+      <label>Vit4life Tablet (10+1)</label>
+      <input type="number" id="q2" min="0" placeholder="0">
+    </div>
+    <div class="qty-row">
+      <label>Isitol Sachet (8+1)</label>
+      <input type="number" id="q3" min="0" placeholder="0">
+    </div>
+    <div class="qty-row">
+      <label>Osteopro Capsule (8+1)</label>
+      <input type="number" id="q4" min="0" placeholder="0">
+    </div>
+
+    <button class="btn" onclick="sendOrder()">
+      <svg viewBox="0 0 32 32"><path d="M16 .4C7.4.4.4 7.4.4 16c0 2.8.7 5.5 2.1 7.9L.4 31.6l7.9-2.1c2.3 1.3 5 2 7.7 2 8.6 0 15.6-7 15.6-15.6S24.6.4 16 .4zm0 28.5c-2.5 0-4.9-.7-7-1.9l-.5-.3-5.1 1.3 1.3-5-.3-.5C3.1 21 2.4 18.6 2.4 16 2.4 8.5 8.5 2.4 16 2.4S29.6 8.5 29.6 16 23.5 28.9 16 28.9zm8.1-10.9c-.4-.2-2.5-1.2-2.9-1.4-.4-.1-.7-.2-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.8-.7-3.4-2.1-1.3-1.1-2.1-2.5-2.3-2.9-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3 0-.5-.1-.7-.1-.2-1-2.4-1.4-3.3-.4-.8-.7-.7-1-.7h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.4 7 6.2 1 .4 1.7.7 2.3.9.9.3 1.8.2 2.4.1.7-.1 2.2-.9 2.5-1.8.3-.8.3-1.5.2-1.7-.1-.2-.4-.3-.8-.5z"/></svg>
+      إرسال الطلبية عبر واتساب
+    </button>
+  </div>
+  <div class="footer">مستودع المظلة © 2026</div>
+</div>
+
+<!-- ══════════ صفحة QR Code ══════════ -->
+<div id="qrPage">
+  <div class="header" style="border-radius:20px;">
+    <h1>🏪 مستودع المظلة</h1>
+    <span class="sub">امسح الكود لتقديم طلبيتك</span>
+  </div>
+
+  <div class="qr-wrap">
+    <h2>📱 امسح وأرسل طلبيتك مباشرة</h2>
+    <div id="qrcode"></div>
+    <div class="summary-box" id="summary"></div>
+    <button class="back-btn" onclick="goBack()">🔙 طلبية جديدة</button>
+  </div>
+  <div class="footer">مستودع المظلة © 2026</div>
+</div>
+
+<script>
+let qrInstance = null;
+
+function sendOrder() {
+  const pharmacy = document.getElementById('pharmacyName').value.trim();
+  const phone    = document.getElementById('phone').value.trim();
+  const q1 = parseInt(document.getElementById('q1').value) || 0;
+  const q2 = parseInt(document.getElementById('q2').value) || 0;
+  const q3 = parseInt(document.getElementById('q3').value) || 0;
+  const q4 = parseInt(document.getElementById('q4').value) || 0;
+
+  if (!pharmacy || !phone) {
+    alert('⚠️ يرجى إدخال اسم الصيدلية ورقم التليفون');
+    return;
+  }
+  if (q1 + q2 + q3 + q4 === 0) {
+    alert('⚠️ يرجى إدخال كمية صنف واحد على الأقل');
+    return;
+  }
+
+  const msg =
+`🏪 *مستودع المظلة - طلبية بونص*
+
+🏥 اسم الصيدلية: ${pharmacy}
+📞 رقم التليفون: ${phone}
+
+💊 *الأصناف والكميات:*
+• Dailyfer Capsule  (8+1)  : ${q1} علبة
+• Vit4life Tablet   (10+1) : ${q2} علبة
+• Isitol Sachet     (8+1)  : ${q3} علبة
+• Osteopro Capsule  (8+1)  : ${q4} علبة`;
+
+  // فتح واتساب مباشرة على رقم المستودع
+  const waUrl = 'https://wa.me/962799382341?text=' + encodeURIComponent(msg);
+  window.open(waUrl, '_blank');
+}
+
+function goBack() {
+  document.getElementById('qrPage').style.display = 'none';
+  document.getElementById('orderPage').style.display = 'block';
+}
+</script>
+</body>
+</html>
